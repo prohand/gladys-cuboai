@@ -1,6 +1,6 @@
 {
   "name": "gladys-cuboai",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "CuboAi baby monitors in Gladys Assistant: alerts with photos, camera status, scenes and dashboard widget.",
   "type": "module",
