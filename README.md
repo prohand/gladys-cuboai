@@ -1,8 +1,8 @@
 # CuboAi
 
-Babyphones CuboAi
+CuboAi baby monitors in Gladys Assistant: crying, cough and temperature alerts with their photo, camera status, scene triggers and actions, and a dashboard widget. It reads the CuboAi cloud with the account of the mobile app (unofficial API).
 
-_Intégration CuboAi pour Gladys Assistant._
+_Babyphones CuboAi dans Gladys Assistant : alertes pleurs, toux et température avec photo, état des caméras, déclencheurs et actions de scène, widget de tableau de bord._
 
 An external integration for [Gladys Assistant](https://gladysassistant.com), built with the official SDK [`@gladysassistant/integration-sdk`](https://github.com/GladysAssistant/integration-sdk-js) (`^0.16.1`), from the [official JavaScript template](https://github.com/GladysAssistant/integration-template-js).
 

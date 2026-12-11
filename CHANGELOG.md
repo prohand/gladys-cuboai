@@ -13,5 +13,20 @@ the notes of the version's GitHub Release.
 ### Added
 
 - First version of the CuboAi integration, created from the Gladys JavaScript template.
+- Sign-in to the CuboAi cloud with the app account (AWS Cognito SRP), with two-factor codes (SMS or authenticator app); the session is kept under `/data`.
+- One device per CuboAi camera: status, last alert, alerts of the last 24 hours, temperature of the last temperature alert, photo of the last alert.
+- Scene triggers "CuboAi alert" (filtered by camera and alert type) and "Baby monitor online or offline".
+- Scene actions "Refresh CuboAi" and "Read the last CuboAi alert".
+- Dashboard widget "CuboAi baby monitor": connection, last alert and its photo, alerts of the day, subscription, refresh button.
+- "Test the connection" button in the configuration.
+- Documentation in English, French, German and Spanish, and a cover image.
+
+### Changed
+
+- `@gladysassistant/integration-sdk` checked at its latest version (0.16.1).
+
+### Removed
+
+- The example code of the template (demo devices, Open-Meteo weather station) and its tests.
 
 [Unreleased]: https://github.com/prohand/gladys-cuboai/commits/main

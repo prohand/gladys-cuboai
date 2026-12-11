@@ -3,147 +3,404 @@
   "type": "device",
   "name": "CuboAi",
   "description": {
-    "en": "Babyphones CuboAi",
-    "fr": "Intégration CuboAi pour Gladys Assistant.",
-    "de": "CuboAi-Integration für Gladys Assistant.",
-    "es": "Integración de CuboAi para Gladys Assistant."
+    "en": "CuboAi baby monitors: cry and cough alerts, photos and camera status.",
+    "fr": "Babyphones CuboAi : alertes pleurs et toux, photos et état des caméras.",
+    "de": "CuboAi-Babyphones: Wein- und Hustenalarme, Fotos und Kamerastatus.",
+    "es": "Vigilabebés CuboAi: alertas de llanto y tos, fotos y estado de cámaras."
   },
   "version": "1.0.0",
   "docker_image": "ghcr.io/prohand/gladys-cuboai:1.0.0",
   "gladys_version": ">=5.1.0",
   "cover_image": "https://raw.githubusercontent.com/prohand/gladys-cuboai/main/cover.png",
   "categories": ["security"],
-  "transports": ["local", "cloud"],
+  "transports": ["cloud"],
   "config_schema": [
     {
       "key": "intro",
       "type": "section",
-      "label": { "en": "Getting started", "fr": "Pour commencer" },
+      "label": {
+        "en": "Your CuboAi account",
+        "fr": "Votre compte CuboAi",
+        "de": "Ihr CuboAi-Konto",
+        "es": "Su cuenta CuboAi"
+      },
       "description": {
-        "en": "The demo weather station reads real data from the free Open-Meteo API: pick the coordinates to observe. No account, no API key.",
-        "fr": "La station météo de démonstration lit de vraies données via l'API gratuite Open-Meteo : choisissez les coordonnées à observer. Pas de compte, pas de clé d'API."
+        "en": "Sign in with the account of the CuboAi app. The integration reads the cloud: camera status, alerts with their photo, subscription. Unofficial: CuboAi publishes no public API. With two-factor sign-in, save once, then enter the code received and save again within 3 minutes.",
+        "fr": "Connectez-vous avec le compte de l'application CuboAi. L'intégration lit le cloud : état des caméras, alertes et leur photo, abonnement. Non officielle : CuboAi ne publie pas d'API publique. Avec la connexion à deux facteurs, enregistrez une fois, puis saisissez le code reçu et enregistrez à nouveau sous 3 minutes.",
+        "de": "Melden Sie sich mit dem Konto der CuboAi-App an. Die Integration liest die Cloud: Kamerastatus, Alarme mit Foto, Abonnement. Inoffiziell: CuboAi veröffentlicht keine öffentliche API. Bei Zwei-Faktor-Anmeldung einmal speichern, dann den erhaltenen Code eingeben und binnen 3 Minuten erneut speichern.",
+        "es": "Inicie sesión con la cuenta de la aplicación CuboAi. La integración lee la nube: estado de las cámaras, alertas con su foto, suscripción. No oficial: CuboAi no publica una API pública. Con el inicio en dos pasos, guarde una vez, luego introduzca el código recibido y guarde de nuevo en menos de 3 minutos."
       },
       "links": [
         {
-          "url": "https://open-meteo.com/en/docs",
-          "label": { "en": "Open-Meteo documentation", "fr": "Documentation Open-Meteo" }
+          "url": "https://github.com/prohand/gladys-cuboai/blob/main/docs/en.md",
+          "label": {
+            "en": "Documentation",
+            "fr": "Documentation",
+            "de": "Dokumentation",
+            "es": "Documentación"
+          }
         }
       ]
     },
     {
-      "key": "latitude",
-      "type": "number",
-      "label": { "en": "Latitude", "fr": "Latitude" },
-      "description": {
-        "en": "Latitude used for the demo weather sensor.",
-        "fr": "Latitude utilisée par le capteur météo de démonstration."
+      "key": "email",
+      "type": "string",
+      "label": {
+        "en": "Email",
+        "fr": "E-mail",
+        "de": "E-Mail",
+        "es": "Correo electrónico"
       },
-      "placeholder": { "en": "e.g. 48.8566", "fr": "ex. 48.8566" },
-      "required": true,
-      "default": 48.8566,
-      "min": -90,
-      "max": 90
+      "description": {
+        "en": "Email of your CuboAi account.",
+        "fr": "E-mail de votre compte CuboAi.",
+        "de": "E-Mail-Adresse Ihres CuboAi-Kontos.",
+        "es": "Correo de su cuenta CuboAi."
+      },
+      "placeholder": {
+        "en": "parent@example.com",
+        "fr": "parent@exemple.fr",
+        "de": "eltern@beispiel.de",
+        "es": "padres@ejemplo.es"
+      },
+      "required": true
     },
     {
-      "key": "longitude",
-      "type": "number",
-      "label": { "en": "Longitude", "fr": "Longitude" },
-      "description": {
-        "en": "Longitude used for the demo weather sensor.",
-        "fr": "Longitude utilisée par le capteur météo de démonstration."
+      "key": "password",
+      "type": "secret",
+      "label": {
+        "en": "Password",
+        "fr": "Mot de passe",
+        "de": "Passwort",
+        "es": "Contraseña"
       },
-      "placeholder": { "en": "e.g. 2.3522", "fr": "ex. 2.3522" },
-      "required": true,
-      "default": 2.3522,
-      "min": -180,
-      "max": 180
+      "required": true
     },
     {
-      "key": "unit",
-      "type": "select",
-      "label": { "en": "Temperature unit", "fr": "Unité de température" },
-      "required": false,
-      "default": "celsius",
-      "options": [
-        { "value": "celsius", "label": { "en": "Celsius", "fr": "Celsius" } },
-        { "value": "fahrenheit", "label": { "en": "Fahrenheit", "fr": "Fahrenheit" } }
-      ]
+      "key": "mfa_code",
+      "type": "string",
+      "label": {
+        "en": "Two-factor code",
+        "fr": "Code à deux facteurs",
+        "de": "Zwei-Faktor-Code",
+        "es": "Código de dos pasos"
+      },
+      "description": {
+        "en": "Only for an account with two-factor sign-in: the code received by SMS or shown by your authenticator app.",
+        "fr": "Seulement pour un compte avec connexion à deux facteurs : le code reçu par SMS ou affiché par votre application d'authentification.",
+        "de": "Nur für ein Konto mit Zwei-Faktor-Anmeldung: der per SMS erhaltene oder von Ihrer Authentifizierungs-App angezeigte Code.",
+        "es": "Solo para una cuenta con inicio en dos pasos: el código recibido por SMS o mostrado por su aplicación de autenticación."
+      },
+      "placeholder": {
+        "en": "123456",
+        "fr": "123456",
+        "de": "123456",
+        "es": "123456"
+      },
+      "required": false
     },
     {
       "key": "poll_frequency",
       "type": "number",
-      "label": { "en": "Refresh interval (s)", "fr": "Intervalle de rafraîchissement (s)" },
+      "label": {
+        "en": "Refresh interval (s)",
+        "fr": "Intervalle de rafraîchissement (s)",
+        "de": "Aktualisierungsintervall (s)",
+        "es": "Intervalo de actualización (s)"
+      },
       "description": {
-        "en": "How often sensors are polled, in seconds (one minute minimum).",
-        "fr": "Fréquence d'interrogation des capteurs, en secondes (une minute minimum)."
+        "en": "How often the CuboAi cloud is read, in seconds. A new alert reaches Gladys within this delay.",
+        "fr": "Fréquence de lecture du cloud CuboAi, en secondes. Une nouvelle alerte arrive dans Gladys dans ce délai.",
+        "de": "Wie oft die CuboAi-Cloud gelesen wird, in Sekunden. Ein neuer Alarm erreicht Gladys innerhalb dieser Zeit.",
+        "es": "Frecuencia de lectura de la nube CuboAi, en segundos. Una alerta nueva llega a Gladys en ese plazo."
       },
       "required": false,
-      "default": 300,
-      "min": 60,
+      "default": 60,
+      "min": 30,
       "max": 3600
     }
   ],
   "actions": [
     {
-      "key": "test_weather",
-      "label": { "en": "Test the weather provider", "fr": "Tester le fournisseur météo" },
-      "timeout_seconds": 30
-    },
-    {
-      "key": "identify",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "fields": [
-        {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
-        }
-      ]
+      "key": "test_connection",
+      "label": {
+        "en": "Test the connection",
+        "fr": "Tester la connexion",
+        "de": "Verbindung testen",
+        "es": "Probar la conexión"
+      },
+      "timeout_seconds": 60
     }
   ],
   "scene_triggers": [
     {
-      "key": "motion_detected",
-      "label": { "en": "Motion detected", "fr": "Mouvement détecté" },
+      "key": "alert_detected",
+      "label": {
+        "en": "CuboAi alert",
+        "fr": "Alerte CuboAi",
+        "de": "CuboAi-Alarm",
+        "es": "Alerta CuboAi"
+      },
       "description": {
-        "en": "A demo motion sensor saw a person or an animal move.",
-        "fr": "Un détecteur de démonstration a vu bouger une personne ou un animal."
+        "en": "A baby monitor raised an alert (crying, cough, temperature...).",
+        "fr": "Un babyphone a levé une alerte (pleurs, toux, température…).",
+        "de": "Ein Babyphone hat einen Alarm ausgelöst (Weinen, Husten, Temperatur…).",
+        "es": "Un vigilabebés emitió una alerta (llanto, tos, temperatura…)."
       },
       "fields": [
         {
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Sensor", "fr": "Détecteur" }
+          "label": {
+            "en": "Baby monitor",
+            "fr": "Babyphone",
+            "de": "Babyphone",
+            "es": "Vigilabebés"
+          }
         },
         {
-          "key": "target",
+          "key": "alert_type",
           "type": "multi_select",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" },
+          "label": {
+            "en": "Alert types",
+            "fr": "Types d'alerte",
+            "de": "Alarmtypen",
+            "es": "Tipos de alerta"
+          },
           "options": [
-            { "value": "person", "label": { "en": "Person", "fr": "Personne" } },
-            { "value": "animal", "label": { "en": "Animal", "fr": "Animal" } }
+            {
+              "value": "cry",
+              "label": {
+                "en": "Crying",
+                "fr": "Pleurs",
+                "de": "Weinen",
+                "es": "Llanto"
+              }
+            },
+            {
+              "value": "cough",
+              "label": {
+                "en": "Cough",
+                "fr": "Toux",
+                "de": "Husten",
+                "es": "Tos"
+              }
+            },
+            {
+              "value": "temperature",
+              "label": {
+                "en": "Temperature",
+                "fr": "Température",
+                "de": "Temperatur",
+                "es": "Temperatura"
+              }
+            },
+            {
+              "value": "covered_face",
+              "label": {
+                "en": "Covered face",
+                "fr": "Visage couvert",
+                "de": "Gesicht bedeckt",
+                "es": "Cara cubierta"
+              }
+            },
+            {
+              "value": "rollover",
+              "label": {
+                "en": "Rollover",
+                "fr": "Retournement",
+                "de": "Umdrehen",
+                "es": "Volteo"
+              }
+            },
+            {
+              "value": "danger_zone",
+              "label": {
+                "en": "Danger zone",
+                "fr": "Zone de danger",
+                "de": "Gefahrenzone",
+                "es": "Zona de peligro"
+              }
+            },
+            {
+              "value": "other",
+              "label": {
+                "en": "Other alert",
+                "fr": "Autre alerte",
+                "de": "Anderer Alarm",
+                "es": "Otra alerta"
+              }
+            }
           ]
         }
       ],
       "variables": [
         {
-          "key": "target",
+          "key": "alert_type",
           "type": "string",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" }
+          "label": {
+            "en": "Alert type",
+            "fr": "Type d'alerte",
+            "de": "Alarmtyp",
+            "es": "Tipo de alerta"
+          }
+        },
+        {
+          "key": "raw_type",
+          "type": "string",
+          "label": {
+            "en": "CuboAi alert type",
+            "fr": "Type d'alerte CuboAi",
+            "de": "CuboAi-Alarmtyp",
+            "es": "Tipo de alerta CuboAi"
+          }
+        },
+        {
+          "key": "temperature",
+          "type": "number",
+          "label": {
+            "en": "Temperature (°C)",
+            "fr": "Température (°C)",
+            "de": "Temperatur (°C)",
+            "es": "Temperatura (°C)"
+          }
+        },
+        {
+          "key": "alert_time",
+          "type": "string",
+          "label": {
+            "en": "Alert time",
+            "fr": "Heure de l'alerte",
+            "de": "Alarmzeit",
+            "es": "Hora de la alerta"
+          }
+        }
+      ]
+    },
+    {
+      "key": "camera_status_changed",
+      "label": {
+        "en": "Baby monitor online or offline",
+        "fr": "Babyphone en ligne ou hors ligne",
+        "de": "Babyphone online oder offline",
+        "es": "Vigilabebés conectado o desconectado"
+      },
+      "description": {
+        "en": "A baby monitor went offline, or came back online.",
+        "fr": "Un babyphone est passé hors ligne, ou est revenu en ligne.",
+        "de": "Ein Babyphone ist offline gegangen oder wieder online.",
+        "es": "Un vigilabebés se desconectó o volvió a conectarse."
+      },
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Baby monitor",
+            "fr": "Babyphone",
+            "de": "Babyphone",
+            "es": "Vigilabebés"
+          }
+        },
+        {
+          "key": "status",
+          "type": "multi_select",
+          "label": {
+            "en": "New status",
+            "fr": "Nouvel état",
+            "de": "Neuer Status",
+            "es": "Nuevo estado"
+          },
+          "options": [
+            {
+              "value": "online",
+              "label": {
+                "en": "Online",
+                "fr": "En ligne",
+                "de": "Online",
+                "es": "Conectado"
+              }
+            },
+            {
+              "value": "offline",
+              "label": {
+                "en": "Offline",
+                "fr": "Hors ligne",
+                "de": "Offline",
+                "es": "Desconectado"
+              }
+            }
+          ]
+        }
+      ],
+      "variables": [
+        {
+          "key": "status",
+          "type": "string",
+          "label": {
+            "en": "New status",
+            "fr": "Nouvel état",
+            "de": "Neuer Status",
+            "es": "Nuevo estado"
+          }
         }
       ]
     }
   ],
   "scene_actions": [
     {
-      "key": "identify_device",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
+      "key": "refresh",
+      "label": {
+        "en": "Refresh CuboAi",
+        "fr": "Rafraîchir CuboAi",
+        "de": "CuboAi aktualisieren",
+        "es": "Actualizar CuboAi"
+      },
       "description": {
-        "en": "Make a device signal itself (the demo light blinks).",
-        "fr": "Fait se signaler un appareil (la lampe de démonstration clignote)."
+        "en": "Read the CuboAi cloud now, without waiting for the next refresh.",
+        "fr": "Lit le cloud CuboAi maintenant, sans attendre le prochain rafraîchissement.",
+        "de": "Liest die CuboAi-Cloud sofort, ohne auf die nächste Aktualisierung zu warten.",
+        "es": "Lee la nube CuboAi ahora, sin esperar a la próxima actualización."
+      },
+      "timeout_seconds": 60,
+      "outputs": [
+        {
+          "key": "new_alerts",
+          "type": "number",
+          "label": {
+            "en": "New alerts",
+            "fr": "Nouvelles alertes",
+            "de": "Neue Alarme",
+            "es": "Alertas nuevas"
+          }
+        },
+        {
+          "key": "online_cameras",
+          "type": "number",
+          "label": {
+            "en": "Cameras online",
+            "fr": "Caméras en ligne",
+            "de": "Kameras online",
+            "es": "Cámaras conectadas"
+          }
+        }
+      ]
+    },
+    {
+      "key": "get_last_alert",
+      "label": {
+        "en": "Read the last CuboAi alert",
+        "fr": "Lire la dernière alerte CuboAi",
+        "de": "Letzten CuboAi-Alarm lesen",
+        "es": "Leer la última alerta CuboAi"
+      },
+      "description": {
+        "en": "Type and age of the latest alert of a baby monitor, for the next actions.",
+        "fr": "Type et ancienneté de la dernière alerte d'un babyphone, pour les actions suivantes.",
+        "de": "Typ und Alter des letzten Alarms eines Babyphones, für die folgenden Aktionen.",
+        "es": "Tipo y antigüedad de la última alerta de un vigilabebés, para las acciones siguientes."
       },
       "timeout_seconds": 15,
       "fields": [
@@ -151,29 +408,99 @@
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
+          "label": {
+            "en": "Baby monitor",
+            "fr": "Babyphone",
+            "de": "Babyphone",
+            "es": "Vigilabebés"
+          },
           "required": true
         }
       ],
       "outputs": [
         {
-          "key": "signalled",
+          "key": "has_alert",
           "type": "boolean",
-          "label": { "en": "Device signalled", "fr": "Appareil signalé" }
+          "label": {
+            "en": "Alert in 24 h",
+            "fr": "Alerte sur 24 h",
+            "de": "Alarm in 24 Std.",
+            "es": "Alerta en 24 h"
+          }
+        },
+        {
+          "key": "alert_type",
+          "type": "string",
+          "label": {
+            "en": "Alert type",
+            "fr": "Type d'alerte",
+            "de": "Alarmtyp",
+            "es": "Tipo de alerta"
+          }
+        },
+        {
+          "key": "raw_type",
+          "type": "string",
+          "label": {
+            "en": "CuboAi alert type",
+            "fr": "Type d'alerte CuboAi",
+            "de": "CuboAi-Alarmtyp",
+            "es": "Tipo de alerta CuboAi"
+          }
+        },
+        {
+          "key": "minutes_ago",
+          "type": "number",
+          "label": {
+            "en": "Minutes ago",
+            "fr": "Il y a (minutes)",
+            "de": "Vor (Minuten)",
+            "es": "Hace (minutos)"
+          }
+        },
+        {
+          "key": "temperature",
+          "type": "number",
+          "label": {
+            "en": "Temperature (°C)",
+            "fr": "Température (°C)",
+            "de": "Temperatur (°C)",
+            "es": "Temperatura (°C)"
+          }
         }
       ]
     }
   ],
   "widgets": [
     {
-      "key": "demo_status",
-      "label": { "en": "Demo status", "fr": "État de la démo" },
-      "description": {
-        "en": "Live temperature and plug power, plug connection and observed location.",
-        "fr": "Température et puissance en direct, connexion de la prise, position observée."
+      "key": "baby_monitor",
+      "label": {
+        "en": "CuboAi baby monitor",
+        "fr": "Babyphone CuboAi",
+        "de": "CuboAi-Babyphone",
+        "es": "Vigilabebés CuboAi"
       },
-      "icon": "activity",
-      "action_timeout_seconds": 15
+      "description": {
+        "en": "Camera status, latest alert and its photo, alerts of the day.",
+        "fr": "État de la caméra, dernière alerte et sa photo, alertes du jour.",
+        "de": "Kamerastatus, letzter Alarm mit Foto, Alarme des Tages.",
+        "es": "Estado de la cámara, última alerta y su foto, alertas del día."
+      },
+      "icon": "video",
+      "settings": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Baby monitor",
+            "fr": "Babyphone",
+            "de": "Babyphone",
+            "es": "Vigilabebés"
+          }
+        }
+      ],
+      "action_timeout_seconds": 60
     }
   ]
 }

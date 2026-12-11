@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="534" viewBox="0 0 800 534">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1f8fa3"/>
+      <stop offset="1" stop-color="#5cc9c4"/>
+    </linearGradient>
+    <linearGradient id="body" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#e3f1f2"/>
+    </linearGradient>
+    <mask id="crescent">
+      <rect width="800" height="534" fill="#ffffff"/>
+      <circle cx="706" cy="76" r="30" fill="#000000"/>
+    </mask>
+  </defs>
+
+  <rect width="800" height="534" fill="url(#sky)"/>
+
+  <!-- Night sky: moon and stars -->
+  <circle cx="690" cy="88" r="34" fill="#fdf3c4" mask="url(#crescent)"/>
+  <g fill="#fdf3c4">
+    <circle cx="600" cy="60" r="3"/>
+    <circle cx="745" cy="160" r="2.5"/>
+    <circle cx="560" cy="130" r="2"/>
+    <circle cx="640" cy="170" r="2.5"/>
+    <circle cx="90" cy="70" r="2.5"/>
+    <circle cx="170" cy="40" r="2"/>
+  </g>
+
+  <!-- Baby monitor: a round camera head on an arm, drawn for this cover -->
+  <g transform="translate(170 250)">
+    <!-- arm and base -->
+    <rect x="-10" y="40" width="20" height="150" rx="10" fill="#d4e9ea"/>
+    <rect x="-70" y="182" width="140" height="22" rx="11" fill="#ffffff" opacity="0.9"/>
+    <!-- head -->
+    <ellipse cx="0" cy="0" rx="98" ry="86" fill="url(#body)"/>
+    <!-- face plate -->
+    <ellipse cx="0" cy="12" rx="70" ry="54" fill="#233a4a"/>
+    <!-- lens -->
+    <circle cx="0" cy="8" r="28" fill="#0f2230"/>
+    <circle cx="0" cy="8" r="18" fill="#1d5a73"/>
+    <circle cx="-7" cy="1" r="6" fill="#8fe3ef"/>
+    <!-- status light -->
+    <circle cx="0" cy="54" r="5" fill="#7ee08a"/>
+    <!-- ears -->
+    <path d="M-70 -62 L-52 -96 L-34 -70 Z" fill="#ffffff"/>
+    <path d="M70 -62 L52 -96 L34 -70 Z" fill="#ffffff"/>
+  </g>
+
+  <!-- Sound waves of a cry alert -->
+  <g fill="none" stroke="#ffffff" stroke-linecap="round" stroke-width="9" opacity="0.9">
+    <path d="M295 205 a60 60 0 0 1 0 90"/>
+    <path d="M322 180 a95 95 0 0 1 0 140" opacity="0.7"/>
+    <path d="M349 155 a130 130 0 0 1 0 190" opacity="0.45"/>
+  </g>
+
+  <!-- Name -->
+  <text x="405" y="268" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="82" font-weight="bold" fill="#ffffff">CuboAi</text>
+  <text x="409" y="318" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="27" fill="#e9fbfb">Baby monitor alerts</text>
+  <text x="409" y="354" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="27" fill="#e9fbfb">for Gladys Assistant</text>
+
+  <!-- Alert chip -->
+  <g transform="translate(409 390)">
+    <rect width="210" height="50" rx="25" fill="#ffffff"/>
+    <circle cx="28" cy="25" r="11" fill="#f5a142"/>
+    <text x="50" y="33" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="22" fill="#233a4a">Crying · now</text>
+  </g>
+</svg>
