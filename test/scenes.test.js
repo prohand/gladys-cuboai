@@ -1,93 +1,75 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { createFakeGladys } from '@gladysassistant/integration-sdk/testing';
-import { DEVICE_BLUEPRINTS } from '../src/devices/index.js';
-import { MOTION_DETECTED_TRIGGER, motionSensor } from '../src/devices/motionSensor.js';
 import { SCENE_ACTIONS } from '../src/scenes.js';
 import { normalizeConfig } from '../src/config.js';
+import { NOW_SECONDS, setup } from './helpers/setup.js';
 
 const manifest = JSON.parse(
   await readFile(new URL('../gladys-assistant-integration.json', import.meta.url), 'utf8'),
 );
 const config = normalizeConfig();
+const declaredOutputs = (key) =>
+  manifest.scene_actions.find((action) => action.key === key).outputs.map((o) => o.key);
 
-const declarationOf = (list, key) => manifest[list].find((entry) => entry.key === key);
-const keysOf = (list) => (list ?? []).map((entry) => entry.key);
-const deviceIdOf = (gladys, key) =>
-  DEVICE_BLUEPRINTS.find((bp) => bp.key === key).deviceExternalId(gladys);
-
-// Let the async interval callback run to completion.
-const flush = () => new Promise((resolve) => setImmediate(resolve));
-
-test('the motion sensor fires one motion_detected event per detection, none on the clear', async (t) => {
-  t.mock.timers.enable({ apis: ['setInterval', 'setTimeout'] });
-  const gladys = createFakeGladys();
-  const stopPush = motionSensor.startPush(gladys, config);
-  try {
-    t.mock.timers.tick(60_000);
-    await flush();
-    assert.equal(gladys.fake.sceneEvents.length, 1, 'one detection, one event');
-    assert.equal(gladys.fake.sceneEvents[0].key, MOTION_DETECTED_TRIGGER);
-    assert.equal(gladys.fake.states.at(-1).state, 1, 'the state is still published');
-
-    t.mock.timers.tick(10_000);
-    await flush();
-    assert.equal(gladys.fake.states.at(-1).state, 0, 'the detection is cleared');
-    assert.equal(gladys.fake.sceneEvents.length, 1, 'the clear fires no event');
-  } finally {
-    stopPush();
+function assertDeclared(key, outputs) {
+  for (const [name, value] of Object.entries(outputs)) {
+    assert.ok(declaredOutputs(key).includes(name), `output "${name}" is not declared`);
+    assert.ok(['string', 'number', 'boolean'].includes(typeof value), `${name} is a scalar`);
   }
+}
+
+test('refresh reads the cloud and returns the declared outputs', async () => {
+  const ctx = setup();
+  await ctx.coordinator.refresh();
+  ctx.cloud.addAlert({ id: 'new', ts: NOW_SECONDS + 10 });
+  const outputs = await SCENE_ACTIONS.refresh(ctx.gladys, { fields: {}, config, ...ctx });
+  assert.deepEqual(outputs, { new_alerts: 1, online_cameras: 1 });
+  assertDeclared('refresh', outputs);
 });
 
-test('motion_detected data only carries keys the trigger declares', async (t) => {
-  t.mock.timers.enable({ apis: ['setInterval', 'setTimeout'] });
-  const gladys = createFakeGladys();
-  const stopPush = motionSensor.startPush(gladys, config);
-  try {
-    t.mock.timers.tick(60_000);
-    await flush();
-  } finally {
-    stopPush();
-  }
-  const [{ data }] = gladys.fake.sceneEvents;
-  const trigger = declarationOf('scene_triggers', MOTION_DETECTED_TRIGGER);
-  // The core keeps the `fields` keys (filters) and the `variables` keys
-  // (exposed to the scene): any other key would be silently dropped.
-  const declared = [...keysOf(trigger.fields), ...keysOf(trigger.variables)];
-  for (const [key, value] of Object.entries(data)) {
-    assert.ok(declared.includes(key), `data.${key} is not declared, the core would drop it`);
-    assert.ok(value === null || typeof value !== 'object', `data.${key} must be a primitive`);
-  }
-  // A `"source": "devices"` filter stores a device external_id.
-  assert.equal(data.device, deviceIdOf(gladys, 'motion-sensor'));
-  const targets = trigger.fields.find((field) => field.key === 'target').options;
-  assert.ok(
-    targets.some((option) => option.value === data.target),
-    `data.target "${data.target}" must be one of the filter options`,
+test('get_last_alert returns the latest alert of the chosen camera', async () => {
+  const ctx = setup();
+  ctx.cloud.addAlert({
+    id: 't',
+    ts: NOW_SECONDS - 300,
+    type: 'CUBO_ALERT_TEMPERATURE',
+    params: { temperature: '18.5' },
+  });
+  await ctx.coordinator.refresh();
+  const device = ctx.gladys.externalIds('camera', 'CB01AAAA').device;
+  const outputs = await SCENE_ACTIONS.get_last_alert(ctx.gladys, {
+    fields: { device },
+    config,
+    ...ctx,
+  });
+  assert.deepEqual(outputs, {
+    has_alert: true,
+    alert_type: 'temperature',
+    raw_type: 'CUBO_ALERT_TEMPERATURE',
+    minutes_ago: 5,
+    temperature: 18.5,
+  });
+  assertDeclared('get_last_alert', outputs);
+});
+
+test('get_last_alert says so when the camera had no alert', async () => {
+  const ctx = setup();
+  await ctx.coordinator.refresh();
+  const device = ctx.gladys.externalIds('camera', 'CB02BBBB').device;
+  const outputs = await SCENE_ACTIONS.get_last_alert(ctx.gladys, {
+    fields: { device },
+    config,
+    ...ctx,
+  });
+  assert.equal(outputs.has_alert, false);
+  assertDeclared('get_last_alert', outputs);
+});
+
+test('get_last_alert fails on an unknown device', async () => {
+  const ctx = setup();
+  await assert.rejects(
+    SCENE_ACTIONS.get_last_alert(ctx.gladys, { fields: { device: 'ext:x' }, config, ...ctx }),
+    /Unknown CuboAi camera/,
   );
-});
-
-test('identify_device signals the chosen device and returns the declared outputs', async () => {
-  const gladys = createFakeGladys();
-  const outputs = await SCENE_ACTIONS.identify_device(gladys, {
-    fields: { device: deviceIdOf(gladys, 'light') },
-    config,
-  });
-  assert.deepEqual(outputs, { signalled: true });
-  const declared = keysOf(declarationOf('scene_actions', 'identify_device').outputs);
-  for (const key of Object.keys(outputs)) {
-    assert.ok(declared.includes(key), `output "${key}" is not declared, the core would drop it`);
-  }
-});
-
-test('identify_device reports a device that cannot signal itself through its output', async () => {
-  // Not a failure: a scene action is never a condition, the scene author
-  // gates the following actions on the output instead.
-  const gladys = createFakeGladys();
-  const outputs = await SCENE_ACTIONS.identify_device(gladys, {
-    fields: { device: deviceIdOf(gladys, 'weather-station') },
-    config,
-  });
-  assert.deepEqual(outputs, { signalled: false });
 });
