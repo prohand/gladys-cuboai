@@ -31,16 +31,21 @@ pushing.
 ## Architecture
 
 ```
-index.js                          SDK wiring only: handlers registered before connect()
-src/devices/index.js              registry of the device blueprints + dispatch helpers
-src/devices/<type>.js             one device type per file (buildDevice, onPoll, onSetValue...)
+index.js                          entry point: creates the SDK client and the CuboAi client
+src/app.js                        SDK wiring: every handler, the refresh timer, the connection status
+src/coordinator.js                one cloud read -> devices, states, images, transports, scene events
+src/cuboai/client.js              CuboAi cloud client (Cognito sign-in, token refresh, data API)
+src/cuboai/srp.js                 AWS Cognito SRP proof (BigInt + node:crypto)
+src/cuboai/tokenStore.js          session persisted under /data
+src/devices/babyMonitor.js        the device of one camera (features, external ids)
+src/alerts.js                     alert normalization and stable alert type keys
 src/scenes.js                     scene action handlers (manifest `scene_actions`)
 src/widgets.js                    dashboard widget handlers (manifest `widgets`)
+src/messages.js                   user-facing texts in en/fr/de/es
 src/config.js                     DEFAULT_CONFIG (mirrors the manifest defaults) + normalization
-src/weather.js                    example driver (Open-Meteo)
 gladys-assistant-integration.json manifest: name, config_schema, actions, image...
 docs/en.md, docs/fr.md            user documentation, re-hosted by Gladys (mandatory)
-test/                             node --test, against the SDK's fake Gladys (integration-sdk/testing)
+test/                             node --test, against the SDK's fake Gladys and a fake CuboAi cloud (test/helpers)
 .github/scripts/release.mjs       release helpers (manifest bump, changelog), tested in test/
 ```
 

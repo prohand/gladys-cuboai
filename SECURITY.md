@@ -22,6 +22,16 @@ Include, when you can:
 The fix ships as a new version of the integration, and the advisory is published
 once users can update.
 
+## What the integration handles
+
+- The email and password of the CuboAi account live in the Gladys configuration of the
+  integration; they are only sent to AWS Cognito (CuboAi's sign-in service), the password
+  as an SRP proof, never in clear.
+- The CuboAi session tokens are stored in `/data/cuboai-session.json`, readable by the
+  integration's user only. They are never logged.
+- Alert photos are downloaded from the CuboAi storage (`*.getcubo.com` over https only)
+  and kept in memory, never on disk.
+
 ## Scope
 
 In scope: the code of this repository and the Docker image it publishes.
